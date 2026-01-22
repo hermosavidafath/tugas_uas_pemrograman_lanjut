@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block atas5 %}Beranda - Sistem Reservasi Gedung{% endblock %}
+{% block tengah5 %}
+<!-- Hero Section -->
+<div class="hero-section bg-primary text-white text-center py-5 mb-5 rounded">
+    <div class="container">
+        <h1 class="display-4 fw-bold">🏢 Reservasi Gedung</h1>
+        <p class="fs-5">Reservasi gedung untuk acara Anda dengan mudah dan cepat!</p>
+        <a href="/gedung" class="btn btn-light btn-lg mt-3">Lihat Daftar Gedung</a>
+    </div>
+</div>
+
+<!-- Fitur Utama -->
+<div class="row mb-5">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <div class="display-4 text-primary mb-3">🏛️</div>
+                <h5 class="card-title">Berbagai Pilihan Gedung</h5>
+                <p class="card-text">Pilih dari berbagai gedung dengan fasilitas lengkap sesuai kebutuhan acara Anda.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <div class="display-4 text-success mb-3">📅</div>
+                <h5 class="card-title">Reservasi Online</h5>
+                <p class="card-text">Lakukan reservasi kapan saja, dimana saja dengan sistem online yang mudah digunakan.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <div class="display-4 text-warning mb-3">💰</div>
+                <h5 class="card-title">Harga Terjangkau</h5>
+                <p class="card-text">Dapatkan harga terbaik untuk sewa gedung dengan kualitas fasilitas yang prima.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gedung Terbaru -->
+{% if gedung %}
+<div class="mb-5">
+    <h2 class="text-center mb-4">🏢 Gedung Tersedia</h2>
+    <div class="row">
+        {% for g in gedung %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ g.nama_gedung }}</h5>
+                    <p class="card-text">
+                        <small class="text-muted">Kapasitas: {{ g.kapasitas }} orang</small><br>
+                        <strong class="text-primary">Rp {{ "{:,.0f}".format(g.harga_per_hari) }}/hari</strong>
+                    </p>
+                    <p class="card-text">{{ g.deskripsi[:100] }}{% if g.deskripsi|length > 100 %}...{% endif %}</p>
+                </div>
+                <div class="card-footer">
+                    <a href="/gedung/{{ g.gedung_id }}" class="btn btn-primary btn-sm">Lihat Detail</a>
+                    {% if session.user_id %}
+                    <a href="/pesan/{{ g.gedung_id }}" class="btn btn-success btn-sm">Pesan Sekarang</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="text-center">
+        <a href="/gedung" class="btn btn-outline-primary">Lihat Semua Gedung</a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Call to Action -->
+<div class="bg-light p-4 rounded text-center">
+    <h3>Siap untuk Reservasi?</h3>
+    <p class="mb-3">Daftar sekarang dan mulai reservasi gedung impian Anda!</p>
+    {% if not session.user_id %}
+    <a href="/register" class="btn btn-primary me-2">Daftar Sekarang</a>
+    <a href="/login" class="btn btn-outline-primary">Login</a>
+    {% else %}
+    <a href="/gedung" class="btn btn-primary">Mulai Reservasi</a>
+    {% endif %}
+</div>
+{% endblock %}

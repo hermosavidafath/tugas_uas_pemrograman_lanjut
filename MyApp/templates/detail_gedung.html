@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block atas5 %}{{ gedung.nama_gedung }} - Detail Gedung{% endblock %}
+{% block tengah5 %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Beranda</a></li>
+        <li class="breadcrumb-item"><a href="/gedung">Daftar Gedung</a></li>
+        <li class="breadcrumb-item active">{{ gedung.nama_gedung }}</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">🏢 {{ gedung.nama_gedung }}</h3>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-6">
+                        <strong>Kapasitas:</strong> {{ gedung.kapasitas }} orang
+                    </div>
+                    <div class="col-sm-6">
+                        <strong>Status:</strong> 
+                        <span class="badge bg-{% if gedung.status == 'tersedia' %}success{% else %}danger{% endif %}">
+                            {{ gedung.status }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Fasilitas:</strong>
+                    <p class="mt-1">{{ gedung.fasilitas }}</p>
+                </div>
+                
+                {% if gedung.deskripsi %}
+                <div class="mb-3">
+                    <strong>Deskripsi:</strong>
+                    <p class="mt-1">{{ gedung.deskripsi }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="alert alert-info">
+                    <h4 class="alert-heading">💰 Harga Sewa</h4>
+                    <p class="mb-0 fs-4"><strong>Rp {{ "{:,.0f}".format(gedung.harga_per_hari) }}</strong> per hari</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">📅 Reservasi</h5>
+            </div>
+            <div class="card-body">
+                {% if session.user_id %}
+                    {% if gedung.status == 'tersedia' %}
+                    <p class="text-success mb-3">✅ Gedung tersedia untuk dipesan</p>
+                    <a href="/pesan/{{ gedung.gedung_id }}" class="btn btn-success btn-lg w-100">
+                        Pesan Sekarang
+                    </a>
+                    {% else %}
+                    <p class="text-danger mb-3">❌ Gedung sedang tidak tersedia</p>
+                    <button class="btn btn-secondary btn-lg w-100" disabled>
+                        Tidak Tersedia
+                    </button>
+                    {% endif %}
+                {% else %}
+                <p class="text-muted mb-3">Silakan login terlebih dahulu untuk melakukan reservasi</p>
+                <a href="/login" class="btn btn-primary btn-lg w-100 mb-2">Login</a>
+                <a href="/register" class="btn btn-outline-primary w-100">Daftar</a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">ℹ️ Informasi</h6>
+            </div>
+            <div class="card-body">
+                <small class="text-muted">
+                    <ul class="list-unstyled mb-0">
+                        <li>• Pembayaran dilakukan setelah konfirmasi</li>
+                        <li>• Reservasi minimal 1 hari sebelumnya</li>
+                        <li>• Hubungi admin untuk info lebih lanjut</li>
+                    </ul>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

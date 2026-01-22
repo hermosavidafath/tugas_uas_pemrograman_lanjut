@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block atas5 %}Admin - Kelola Reservasi{% endblock %}
+{% block tengah5 %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📋 Kelola Reservasi</h2>
+    <a href="/admin" class="btn btn-secondary">Kembali ke Dashboard</a>
+</div>
+
+{% if pemesanan %}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th width="5%">#</th>
+                        <th>Pemesan</th>
+                        <th>Gedung</th>
+                        <th>Tanggal</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th width="20%" class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pemesanan %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ p.nama_pemesan }}</td>
+                        <td>{{ p.nama_gedung }}</td>
+                        <td>
+                            {{ p.tanggal_mulai }} s/d {{ p.tanggal_selesai }}<br>
+                            <small class="text-muted">({{ p.total_hari }} hari)</small>
+                        </td>
+                        <td>Rp {{ "{:,.0f}".format(p.total_harga) }}</td>
+                        <td>
+                            <span class="badge bg-{% if p.status_reservasi == 'approved' %}success{% elif p.status_reservasi == 'rejected' %}danger{% else %}warning{% endif %}">
+                                {{ p.status_reservasi }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            {% if p.status_reservasi == 'pending' %}
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-success btn-sm btn-approve" 
+                                        data-id="{{ p.reservasi_id }}" title="Approve">✅</button>
+                                <button type="button" class="btn btn-danger btn-sm btn-reject" 
+                                        data-id="{{ p.reservasi_id }}" title="Reject">❌</button>
+                            </div>
+                            {% else %}
+                            <small class="text-muted">{{ p.status_reservasi }}</small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% if p.keterangan %}
+                    <tr class="table-light">
+                        <td></td>
+                        <td colspan="6">
+                            <small><strong>Keterangan:</strong> {{ p.keterangan }}</small>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <div class="display-1 text-muted mb-3">📋</div>
+    <h3 class="text-muted">Belum ada reservasi</h3>
+    <p class="text-muted">Reservasi dari pengguna akan muncul di sini.</p>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block bawah5 %}
+<script>
+// Function untuk menampilkan notifikasi seperti "127.0.0.1:5000 says"
+function showServerNotification(message, type = 'success') {
+    const serverUrl = window.location.origin;
+    const serverMessage = `${serverUrl} says:\n\n${message}`;
+    
+    if (type === 'success') {
+        alert(`✅ ${serverMessage}`);
+    } else if (type === 'error') {
+        alert(`❌ ${serverMessage}`);
+    } else {
+        alert(serverMessage);
+    }
+}
+
+$(document).ready(function() {
+    // Handle approve button
+    $('.btn-approve').click(function() {
+        const id = $(this).data('id');
+        if (confirm('Yakin ingin approve reservasi ini?')) {
+            updateStatus(id, 'approved');
+        }
+    });
+    
+    // Handle reject button
+    $('.btn-reject').click(function() {
+        const id = $(this).data('id');
+        if (confirm('Yakin ingin reject reservasi ini?')) {
+            updateStatus(id, 'rejected');
+        }
+    });
+    
+    function updateStatus(id, status) {
+        const formData = new FormData();
+        formData.append('status', status);
+        
+        fetch(`/admin/reservasi/status/${id}`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const message = status === 'approved' ? 
+                    'Reservasi berhasil diapprove!' : 
+                    'Reservasi berhasil direject!';
+                showServerNotification(message, 'success');
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showServerNotification('Gagal update status: ' + (data.error || 'Tidak diketahui'), 'error');
+            }
+        })
+        .catch(error => {
+            showServerNotification('Terjadi kesalahan: ' + error, 'error');
+        });
+    }
+});
+</script>
+{% endblock %}

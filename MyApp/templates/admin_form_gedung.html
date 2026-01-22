@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block atas5 %}{{ action }} Gedung - Admin{% endblock %}
+{% block tengah5 %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/admin">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/admin/gedung">Kelola Gedung</a></li>
+        <li class="breadcrumb-item active">{{ action }} Gedung</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-{% if action == 'Tambah' %}success{% else %}warning{% endif %} text-white">
+                <h4 class="mb-0">{{ action }} Gedung</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="formGedung">
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label for="nama_gedung" class="form-label">Nama Gedung</label>
+                            <input type="text" class="form-control" id="nama_gedung" name="nama_gedung" 
+                                   value="{% if gedung %}{{ gedung.nama_gedung }}{% endif %}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="kapasitas" class="form-label">Kapasitas (orang)</label>
+                            <input type="number" class="form-control" id="kapasitas" name="kapasitas" 
+                                   value="{% if gedung %}{{ gedung.kapasitas }}{% endif %}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="fasilitas" class="form-label">Fasilitas</label>
+                        <textarea class="form-control" id="fasilitas" name="fasilitas" rows="3" required>{% if gedung %}{{ gedung.fasilitas }}{% endif %}</textarea>
+                        <div class="form-text">Sebutkan fasilitas yang tersedia (AC, Proyektor, Sound System, dll)</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="harga_per_hari" class="form-label">Harga per Hari (Rp)</label>
+                        <input type="number" class="form-control" id="harga_per_hari" name="harga_per_hari" 
+                               value="{% if gedung %}{{ gedung.harga_per_hari }}{% endif %}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="deskripsi" class="form-label">Deskripsi</label>
+                        <textarea class="form-control" id="deskripsi" name="deskripsi" rows="4">{% if gedung %}{{ gedung.deskripsi }}{% endif %}</textarea>
+                        <div class="form-text">Deskripsi detail tentang gedung</div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-{% if action == 'Tambah' %}success{% else %}warning{% endif %}" onclick="confirmSubmit()">
+                            {{ action }} Gedung
+                        </button>
+                        <a href="/admin/gedung" class="btn btn-secondary">Kembali</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h6 class="mb-0">💡 Tips</h6>
+            </div>
+            <div class="card-body">
+                <small class="text-muted">
+                    <ul class="list-unstyled mb-0">
+                        <li>• Pastikan nama gedung unik</li>
+                        <li>• Kapasitas dalam satuan orang</li>
+                        <li>• Sebutkan fasilitas lengkap</li>
+                        <li>• Harga dalam rupiah per hari</li>
+                        <li>• Deskripsi yang menarik</li>
+                    </ul>
+                </small>
+            </div>
+        </div>
+        
+        {% if gedung %}
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">📊 Info Gedung</h6>
+            </div>
+            <div class="card-body">
+                <small>
+                    <strong>Status:</strong> {{ gedung.status }}<br>
+                    <strong>ID:</strong> {{ gedung.gedung_id }}
+                </small>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal Konfirmasi -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">✅ Konfirmasi {{ action }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-3">
+                    <div class="display-4 text-success mb-2">✓</div>
+                    <h6 class="mb-3">Output jika data berhasil di{{ action|lower }}</h6>
+                </div>
+                <div class="alert alert-info mb-0">
+                    <p class="mb-1"><strong>📝 Data berhasil diperbarui</strong></p>
+                    <small class="text-muted">Gedung akan segera tersimpan dalam sistem</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-primary" onclick="submitForm()">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block bawah5 %}
+<script>
+// Function untuk menampilkan notifikasi seperti "127.0.0.1:5000 says"
+function showServerNotification(message, type = 'success') {
+    const serverUrl = window.location.origin;
+    const serverMessage = `${serverUrl} says:\n\n${message}`;
+    
+    if (type === 'success') {
+        alert(`✅ ${serverMessage}`);
+    } else if (type === 'error') {
+        alert(`❌ ${serverMessage}`);
+    } else {
+        alert(serverMessage);
+    }
+}
+
+function confirmSubmit() {
+    // Validasi form
+    const form = document.getElementById('formGedung');
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+    
+    // Tampilkan modal konfirmasi
+    const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+    modal.show();
+}
+
+function submitForm() {
+    // Tutup modal
+    bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
+    
+    // Submit form dengan AJAX
+    const form = document.getElementById('formGedung');
+    const formData = new FormData(form);
+    
+    fetch(form.action || window.location.href, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => {
+        if (response.redirected) {
+            // Jika berhasil dan redirect
+            showServerNotification('Data berhasil diperbarui!', 'success');
+            setTimeout(() => {
+                window.location.href = response.url;
+            }, 1000);
+        } else {
+            return response.text();
+        }
+    })
+    .then(html => {
+        if (html) {
+            // Jika ada error, tampilkan halaman dengan error
+            document.open();
+            document.write(html);
+            document.close();
+        }
+    })
+    .catch(error => {
+        showServerNotification('Terjadi kesalahan: ' + error, 'error');
+    });
+}
+</script>
+{% endblock %}

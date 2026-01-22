@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% block atas5 %}{% if is_admin %}Admin - Semua Riwayat Reservasi{% else %}Riwayat Reservasi{% endif %} - Sistem Reservasi Gedung{% endblock %}
+{% block tengah5 %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>📋 {% if is_admin %}Semua Riwayat Reservasi{% else %}Riwayat Reservasi Saya{% endif %}</h2>
+        {% if is_admin %}
+        <p class="text-muted mb-0">Monitoring semua reservasi dalam sistem</p>
+        {% else %}
+        <p class="text-muted mb-0">Lihat riwayat reservasi yang telah Anda buat</p>
+        {% endif %}
+    </div>
+    {% if is_admin %}
+    <div>
+        <a href="/admin/reservasi" class="btn btn-success me-2">Kelola Reservasi</a>
+        <a href="/admin" class="btn btn-secondary">Dashboard Admin</a>
+    </div>
+    {% else %}
+    <a href="/gedung" class="btn btn-primary">Reservasi Lagi</a>
+    {% endif %}
+</div>
+
+{% if pemesanan %}
+<div class="row">
+    {% for p in pemesanan %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">{{ p.nama_gedung }}</h6>
+                <span class="badge bg-{% if p.status_reservasi == 'approved' %}success{% elif p.status_reservasi == 'rejected' %}danger{% else %}warning{% endif %} rounded-pill">
+                    {{ p.status_reservasi }}
+                </span>
+            </div>
+            <div class="card-body">
+                {% if is_admin %}
+                <div class="mb-2">
+                    <strong>👤 Pemesan:</strong> {{ p.nama_pemesan }}
+                </div>
+                {% endif %}
+                <p class="card-text">
+                    <strong>📅 Tanggal:</strong> {{ p.tanggal_mulai }} s/d {{ p.tanggal_selesai }}<br>
+                    <strong>⏱️ Total Hari:</strong> {{ p.total_hari }} hari<br>
+                    <strong>💰 Total Harga:</strong> Rp {{ "{:,.0f}".format(p.total_harga) }}
+                </p>
+                {% if p.keterangan %}
+                <p class="card-text"><strong>📝 Keterangan:</strong> {{ p.keterangan }}</p>
+                {% endif %}
+                <small class="text-muted">Direservasi: {{ p.tanggal_reservasi }}</small>
+            </div>
+            {% if is_admin %}
+            <div class="card-footer bg-light">
+                <div class="btn-group w-100" role="group">
+                    {% if p.status_reservasi == 'pending' %}
+                    <button class="btn btn-success btn-sm btn-approve" data-id="{{ p.reservasi_id }}">✅ Approve</button>
+                    <button class="btn btn-danger btn-sm btn-reject" data-id="{{ p.reservasi_id }}">❌ Reject</button>
+                    {% else %}
+                    <span class="btn btn-outline-secondary btn-sm disabled w-100">Status: {{ p.status_reservasi }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <!-- User actions: Edit dan Delete hanya untuk reservasi pending milik sendiri -->
+            {% if p.status_reservasi == 'pending' %}
+            <div class="card-footer bg-light">
+                <div class="btn-group w-100" role="group">
+                    <a href="/reservasi/edit/{{ p.reservasi_id }}" class="btn btn-warning btn-sm">✏️ Edit</a>
+                    <button class="btn btn-danger btn-sm btn-delete-user" data-id="{{ p.reservasi_id }}" data-gedung="{{ p.nama_gedung }}">🗑️ Hapus</button>
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Statistics for Admin -->
+{% if is_admin %}
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-1">{{ pemesanan|length }}</h4>
+                <small>Total Reservasi</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-1">{{ pemesanan|selectattr("status_reservasi", "equalto", "pending")|list|length }}</h4>
+                <small>Pending</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-1">{{ pemesanan|selectattr("status_reservasi", "equalto", "approved")|list|length }}</h4>
+                <small>Approved</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-1">{{ pemesanan|selectattr("status_reservasi", "equalto", "rejected")|list|length }}</h4>
+                <small>Rejected</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% else %}
+<div class="text-center py-5">
+    <div class="display-1 text-muted mb-3">📋</div>
+    {% if is_admin %}
+    <h3 class="text-muted">Belum ada reservasi dalam sistem</h3>
+    <p class="text-muted">Reservasi dari pengguna akan muncul di sini untuk monitoring.</p>
+    <a href="/gedung" class="btn btn-outline-primary">Lihat Daftar Gedung</a>
+    {% else %}
+    <h3 class="text-muted">Belum ada riwayat reservasi</h3>
+    <p class="text-muted">Mulai reservasi gedung untuk melihat riwayat di sini.</p>
+    <a href="/gedung" class="btn btn-primary">Lihat Daftar Gedung</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block bawah5 %}
+{% if is_admin %}
+<script>
+// Function untuk menampilkan notifikasi seperti "127.0.0.1:5000 says"
+function showServerNotification(message, type = 'success') {
+    const serverUrl = window.location.origin;
+    const serverMessage = `${serverUrl} says:\n\n${message}`;
+    
+    if (type === 'success') {
+        alert(`✅ ${serverMessage}`);
+    } else if (type === 'error') {
+        alert(`❌ ${serverMessage}`);
+    } else {
+        alert(serverMessage);
+    }
+}
+
+$(document).ready(function() {
+    $('.btn-approve').click(function() {
+        const id = $(this).data('id');
+        updateStatus(id, 'approved', $(this));
+    });
+    
+    $('.btn-reject').click(function() {
+        const id = $(this).data('id');
+        updateStatus(id, 'rejected', $(this));
+    });
+    
+    function updateStatus(id, status, button) {
+        const formData = new FormData();
+        formData.append('status', status);
+        
+        fetch(`/admin/reservasi/status/${id}`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(result => {
+            if (result.success) {
+                const message = status === 'approved' ? 
+                    'Reservasi berhasil diapprove!' : 
+                    'Reservasi berhasil direject!';
+                showServerNotification(message, 'success');
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showServerNotification('Gagal update status: ' + (result.error || 'Tidak diketahui'), 'error');
+            }
+        })
+        .catch(err => {
+            showServerNotification('Terjadi kesalahan: ' + err, 'error');
+        });
+    }
+});
+</script>
+{% else %}
+<script>
+// Function untuk menampilkan notifikasi seperti "127.0.0.1:5000 says"
+function showServerNotification(message, type = 'success') {
+    const serverUrl = window.location.origin;
+    const serverMessage = `${serverUrl} says:\n\n${message}`;
+    
+    if (type === 'success') {
+        alert(`✅ ${serverMessage}`);
+    } else if (type === 'error') {
+        alert(`❌ ${serverMessage}`);
+    } else {
+        alert(serverMessage);
+    }
+}
+
+$(document).ready(function() {
+    $('.btn-delete-user').click(function() {
+        const id = $(this).data('id');
+        const gedung = $(this).data('gedung');
+        
+        if (confirm(`Yakin ingin menghapus reservasi untuk gedung "${gedung}"?`)) {
+            fetch(`/reservasi/hapus/${id}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showServerNotification('Reservasi berhasil dihapus!', 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showServerNotification('Gagal menghapus reservasi: ' + (data.error || 'Tidak diketahui'), 'error');
+                }
+            })
+            .catch(error => {
+                showServerNotification('Terjadi kesalahan: ' + error, 'error');
+            });
+        }
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block atas5 %}Tentang Kami - Sistem Reservasi Gedung{% endblock %}
+{% block tengah5 %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white text-center">
+                <h2 class="mb-0">🏢 Tentang Kami</h2>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <h3>Sistem Reservasi Gedung</h3>
+                    <p class="lead text-muted">Kelompok 5 - Tugas UTS Pemrograman Lanjut</p>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card border-primary">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">👩‍🎓 Astiwi</h5>
+                                <p class="card-text">NIM: ...647</p>
+                                <p class="text-muted">Pengembang Model647.py</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-success">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">👩‍🎓 Fathya</h5>
+                                <p class="card-text">NIM: ...635</p>
+                                <p class="text-muted">Pengembang Model635.py</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h4>📋 Tentang Sistem</h4>
+                <p>Sistem Reservasi Gedung ini dibuat sebagai tugas UTS mata kuliah Pemrograman Lanjut. Sistem ini memungkinkan pengguna untuk:</p>
+                
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item">🏛️ Melihat daftar gedung yang tersedia</li>
+                    <li class="list-group-item">📅 Melakukan reservasi gedung secara online</li>
+                    <li class="list-group-item">📊 Melihat riwayat reservasi</li>
+                    <li class="list-group-item">👨‍💼 Panel admin untuk mengelola gedung dan reservasi</li>
+                </ul>
+                
+                <h4>🛠️ Teknologi yang Digunakan</h4>
+                <div class="row">
+                    <div class="col-md-6">
+                        <ul class="list-unstyled">
+                            <li>• Python Flask</li>
+                            <li>• SQLite Database</li>
+                            <li>• Bootstrap 5</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="list-unstyled">
+                            <li>• Jinja2 Templates</li>
+                            <li>• jQuery</li>
+                            <li>• HTML5 & CSS3</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h5 class="alert-heading">📚 Struktur Database</h5>
+                    <p class="mb-1"><strong>Database:</strong> UTS5.db (sesuai kelompok 5)</p>
+                    <p class="mb-1"><strong>Model647.py:</strong> Mengelola data gedung dan pengguna</p>
+                    <p class="mb-0"><strong>Model635.py:</strong> Mengelola data reservasi dan autentikasi</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

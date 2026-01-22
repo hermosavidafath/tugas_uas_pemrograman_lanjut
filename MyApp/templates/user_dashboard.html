@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block atas5 %}Dashboard User - Sistem Reservasi Gedung{% endblock %}
+{% block tengah5 %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>👤 Dashboard User</h2>
+        <p class="text-muted mb-0">Selamat datang, {{ session.user_name }}! Kelola reservasi Anda di sini.</p>
+    </div>
+    <div>
+        <a href="/gedung" class="btn btn-primary me-2">Reservasi Baru</a>
+        <a href="/riwayat" class="btn btn-outline-primary">Lihat Semua Reservasi</a>
+    </div>
+</div>
+
+<!-- Statistik User -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <div class="display-4 mb-2">📋</div>
+                <h4 class="mb-1">{{ total_reservasi }}</h4>
+                <small>Total Reservasi</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <div class="display-4 mb-2">⏳</div>
+                <h4 class="mb-1">{{ pending_reservasi }}</h4>
+                <small>Menunggu Persetujuan</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <div class="display-4 mb-2">✅</div>
+                <h4 class="mb-1">{{ approved_reservasi }}</h4>
+                <small>Disetujui</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body text-center">
+                <div class="display-4 mb-2">❌</div>
+                <h4 class="mb-1">{{ rejected_reservasi }}</h4>
+                <small>Ditolak</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Total Pengeluaran -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <div class="display-4 mb-2">💰</div>
+                <h4 class="mb-1">Rp {{ "{:,.0f}".format(total_pengeluaran) }}</h4>
+                <small>Total Pengeluaran (Reservasi Disetujui)</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card bg-secondary text-white">
+            <div class="card-body text-center">
+                <div class="display-4 mb-2">🏢</div>
+                <h4 class="mb-1">{{ session.user_role|title }}</h4>
+                <small>Role Anda dalam Sistem</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Menu Aksi Cepat -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">🚀 Aksi Cepat</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <a href="/gedung" class="btn btn-primary w-100 mb-2">
+                            <i class="fas fa-plus"></i> Reservasi Baru
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="/riwayat" class="btn btn-outline-primary w-100 mb-2">
+                            <i class="fas fa-history"></i> Riwayat Reservasi
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="/beranda" class="btn btn-outline-secondary w-100 mb-2">
+                            <i class="fas fa-home"></i> Kembali ke Beranda
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="/logout" class="btn btn-outline-danger w-100 mb-2">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reservasi Terbaru -->
+{% if recent_reservasi %}
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">📋 5 Reservasi Terbaru</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Gedung</th>
+                        <th>Tanggal</th>
+                        <th>Total Harga</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in recent_reservasi %}
+                    <tr>
+                        <td>{{ r.nama_gedung }}</td>
+                        <td>{{ r.tanggal_mulai }} s/d {{ r.tanggal_selesai }}</td>
+                        <td>Rp {{ "{:,.0f}".format(r.total_harga) }}</td>
+                        <td>
+                            <span class="badge bg-{% if r.status_reservasi == 'approved' %}success{% elif r.status_reservasi == 'rejected' %}danger{% else %}warning{% endif %}">
+                                {{ r.status_reservasi }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if r.status_reservasi == 'pending' %}
+                            <a href="/reservasi/edit/{{ r.reservasi_id }}" class="btn btn-sm btn-warning">Edit</a>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="text-center mt-3">
+            <a href="/riwayat" class="btn btn-outline-primary">Lihat Semua Reservasi</a>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <div class="display-1 text-muted mb-3">📋</div>
+        <h4 class="text-muted">Belum Ada Reservasi</h4>
+        <p class="text-muted">Mulai reservasi gedung untuk melihat aktivitas Anda di sini.</p>
+        <a href="/gedung" class="btn btn-primary">Lihat Daftar Gedung</a>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block bawah5 %}
+<script>
+$(document).ready(function() {
+    // Auto refresh setiap 30 detik untuk update status
+    setTimeout(function() {
+        location.reload();
+    }, 30000);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block atas5 %}Edit Reservasi {{ gedung.nama_gedung }}{% endblock %}
+{% block tengah5 %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/beranda">Beranda</a></li>
+        <li class="breadcrumb-item"><a href="/riwayat">Riwayat Reservasi</a></li>
+        <li class="breadcrumb-item active">Edit Reservasi</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">✏️ Edit Reservasi</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="formEditReservasi">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="tanggal_mulai" class="form-label">Tanggal Mulai</label>
+                            <input type="date" class="form-control" id="tanggal_mulai" name="tanggal_mulai" 
+                                   value="{{ reservasi.tanggal_mulai }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="tanggal_selesai" class="form-label">Tanggal Selesai</label>
+                            <input type="date" class="form-control" id="tanggal_selesai" name="tanggal_selesai" 
+                                   value="{{ reservasi.tanggal_selesai }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="keterangan" class="form-label">Keterangan Acara</label>
+                        <textarea class="form-control" id="keterangan" name="keterangan" rows="3" 
+                                  placeholder="Jelaskan jenis acara dan kebutuhan khusus...">{{ reservasi.keterangan }}</textarea>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h6>💡 Informasi Perhitungan:</h6>
+                        <p class="mb-1">Harga per hari: <strong>Rp {{ "{:,.0f}".format(gedung.harga_per_hari) }}</strong></p>
+                        <p class="mb-0">Total akan dihitung otomatis berdasarkan jumlah hari</p>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h6>⚠️ Perhatian:</h6>
+                        <p class="mb-0">Hanya reservasi dengan status <strong>pending</strong> yang dapat diedit. Setelah diproses admin, reservasi tidak dapat diubah.</p>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-warning" onclick="confirmUpdate()">
+                            Perbarui Reservasi
+                        </button>
+                        <a href="/riwayat" class="btn btn-secondary">Kembali</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">🏢 Detail Gedung</h5>
+            </div>
+            <div class="card-body">
+                <h6>{{ gedung.nama_gedung }}</h6>
+                <p class="mb-1"><strong>Kapasitas:</strong> {{ gedung.kapasitas }} orang</p>
+                <p class="mb-1"><strong>Fasilitas:</strong> {{ gedung.fasilitas }}</p>
+                <p class="mb-0"><strong>Harga:</strong> Rp {{ "{:,.0f}".format(gedung.harga_per_hari) }}/hari</p>
+            </div>
+        </div>
+        
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">📋 Info Reservasi</h6>
+            </div>
+            <div class="card-body">
+                <small>
+                    <strong>ID Reservasi:</strong> #{{ reservasi.reservasi_id }}<br>
+                    <strong>Status:</strong> <span class="badge bg-warning">{{ reservasi.status_reservasi }}</span><br>
+                    <strong>Tanggal Pesan:</strong> {{ reservasi.tanggal_reservasi }}
+                </small>
+            </div>
+        </div>
+        
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">⚠️ Perhatian</h6>
+            </div>
+            <div class="card-body">
+                <small class="text-muted">
+                    <ul class="list-unstyled mb-0">
+                        <li>• Pastikan tanggal yang dipilih benar</li>
+                        <li>• Perubahan akan diproses ulang oleh admin</li>
+                        <li>• Status akan kembali ke pending</li>
+                        <li>• Harga akan dihitung ulang otomatis</li>
+                    </ul>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Konfirmasi -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title">⚠️ Konfirmasi Edit Reservasi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-3">
+                    <div class="display-4 text-warning mb-2">✏️</div>
+                    <h6 class="mb-3">Yakin ingin memperbarui reservasi ini?</h6>
+                </div>
+                <div class="alert alert-info mb-0">
+                    <p class="mb-1"><strong>📝 Perubahan akan disimpan</strong></p>
+                    <small class="text-muted">Status reservasi akan kembali ke pending dan perlu persetujuan admin</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-warning" onclick="submitForm()">Ya, Perbarui</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block bawah5 %}
+<script>
+function confirmUpdate() {
+    // Validasi form
+    const form = document.getElementById('formEditReservasi');
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+    
+    // Tampilkan modal konfirmasi
+    const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+    modal.show();
+}
+
+function submitForm() {
+    // Tutup modal
+    bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
+    
+    // Submit form dengan AJAX
+    const form = document.getElementById('formEditReservasi');
+    const formData = new FormData(form);
+    
+    fetch(form.action || window.location.href, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => {
+        if (response.redirected) {
+            // Jika berhasil dan redirect
+            showServerNotification('Reservasi berhasil diperbarui!', 'success');
+            setTimeout(() => {
+                window.location.href = response.url;
+            }, 1000);
+        } else {
+            return response.text();
+        }
+    })
+    .then(html => {
+        if (html) {
+            // Jika ada error, tampilkan halaman dengan error
+            document.open();
+            document.write(html);
+            document.close();
+        }
+    })
+    .catch(error => {
+        showServerNotification('Terjadi kesalahan: ' + error, 'error');
+    });
+}
+
+// Set minimum date to today
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('tanggal_mulai').min = today;
+    document.getElementById('tanggal_selesai').min = today;
+    
+    // Update minimum end date when start date changes
+    document.getElementById('tanggal_mulai').addEventListener('change', function() {
+        document.getElementById('tanggal_selesai').min = this.value;
+    });
+});
+</script>
+{% endblock %}

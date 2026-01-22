@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block atas5 %}Login - Sistem Reservasi Gedung{% endblock %}
+{% block tengah5 %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white text-center">
+                <h4 class="mb-0">🔐 Login</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Login</button>
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                <small>Belum punya akun? <a href="/register">Daftar di sini</a></small>
+            </div>
+        </div>
+        
+        <!-- Demo Account Info -->
+        <div class="card mt-3 border-info">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">🧪 Demo Account</h6>
+            </div>
+            <div class="card-body">
+                <small>
+                    <strong>Admin:</strong><br>
+                    Email: admin@gedung.com<br>
+                    Password: admin123<br><br>
+                    <strong>User:</strong><br>
+                    Email: user@gedung.com<br>
+                    Password: user123
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
